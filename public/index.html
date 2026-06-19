@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Matcher</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f8f6;
+      --surface: #ffffff;
+      --border: #e5e4de;
+      --border-hover: #c8c7c0;
+      --text: #1a1a18;
+      --text-muted: #6b6b66;
+      --text-hint: #9b9b96;
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --blue-mid: #B5D4F4;
+      --green: #1D9E75;
+      --green-light: #E1F5EE;
+      --green-mid: #9FE1CB;
+      --amber-light: #FAEEDA;
+      --amber-mid: #FAC775;
+      --amber-text: #633806;
+      --gray-light: #F1EFE8;
+      --gray-mid: #D3D1C7;
+      --gray-text: #444441;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 700px; margin: 0 auto; }
+
+    .header { margin-bottom: 2rem; }
+    .header h1 { font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .header h1 i { color: var(--blue); font-size: 22px; }
+    .header p { font-size: 14px; color: var(--text-muted); margin-top: 5px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border-hover);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .upload-zone:hover { background: var(--bg); border-color: var(--blue); }
+    .upload-zone.ready { border-color: var(--green); background: var(--green-light); }
+    .upload-zone i { font-size: 36px; color: var(--text-hint); display: block; margin-bottom: 10px; }
+    .upload-zone.ready i { color: var(--green); }
+    .upload-zone p { font-size: 14px; color: var(--text-muted); }
+    .upload-zone p strong { color: var(--text); }
+    .upload-zone small { font-size: 12px; color: var(--text-hint); display: block; margin-top: 4px; }
+    #file-input { display: none; }
+
+    .row { display: flex; gap: 10px; margin-top: 12px; }
+    .row input, .row select { flex: 1; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border 0.15s;
+    }
+    input:focus, select:focus { border-color: var(--blue); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--bg); border-color: var(--border-hover); }
+    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn.primary:hover { background: #0C447C; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .btn.sm { padding: 6px 12px; font-size: 12px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { font-size: 12px; padding: 4px 10px; border-radius: 20px; }
+    .chip.skill { background: var(--blue-light); color: #0C447C; border: 1px solid var(--blue-mid); }
+    .chip.role { background: var(--green-light); color: #085041; border: 1px solid var(--green-mid); }
+    .chip.exp { background: var(--amber-light); color: var(--amber-text); border: 1px solid var(--amber-mid); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1rem; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+    .stat-num { font-size: 28px; font-weight: 600; }
+    .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filter-btn { font-size: 12px; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+    .filter-btn:hover { border-color: var(--border-hover); color: var(--text); }
+    .filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .job-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 10px; transition: border 0.15s; }
+    .job-card:hover { border-color: var(--border-hover); }
+    .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .job-title { font-size: 15px; font-weight: 600; }
+    .job-company { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .job-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; }
+    .badge.location { background: var(--gray-light); color: var(--gray-text); border: 1px solid var(--gray-mid); }
+    .badge.remote { background: var(--green-light); color: #085041; border: 1px solid var(--green-mid); }
+    .badge.type { background: var(--blue-light); color: #0C447C; border: 1px solid var(--blue-mid); }
+    .match-badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; font-weight: 500; }
+    .match-high { background: #EAF3DE; color: #27500A; border: 1px solid #C0DD97; }
+    .match-mid { background: var(--amber-light); color: var(--amber-text); border: 1px solid var(--amber-mid); }
+    .match-low { background: var(--gray-light); color: var(--gray-text); border: 1px solid var(--gray-mid); }
+    .job-reason { font-size: 13px; color: var(--text-muted); font-style: italic; margin-top: 8px; line-height: 1.5; }
+    .job-desc { font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+    .job-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .job-date { font-size: 12px; color: var(--text-hint); display: flex; align-items: center; gap: 4px; }
+
+    .status { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+    .error { font-size: 13px; color: #A32D2D; background: #FCEBEB; border: 1px solid #F7C1C1; border-radius: var(--radius-sm); padding: 10px 14px; margin: 8px 0; }
+
+    .spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none; }
+
+    a { text-decoration: none; }
+    a:hover .btn { background: var(--bg); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><i class="ti ti-briefcase"></i> Job Matcher</h1>
+    <p>Upload your resume — AI extracts your profile and finds real matching jobs near you.</p>
+  </div>
+
+  <!-- Upload Step -->
+  <div id="step-upload">
+    <div class="card">
+      <div class="label">Your Resume</div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <i class="ti ti-file-text" id="upload-icon"></i>
+        <p id="upload-text"><strong>Click to upload</strong> or drag & drop your resume</p>
+        <small id="upload-sub">PDF files only</small>
+      </div>
+      <input type="file" id="file-input" accept=".pdf" />
+
+      <div class="row">
+        <input type="text" id="location" placeholder="City, State (e.g. Columbus, OH)" value="Columbus, OH" />
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+        <button class="btn primary" id="analyze-btn" disabled onclick="startAnalysis()">
+          <i class="ti ti-search"></i> Find matching jobs
+        </button>
+        <span id="upload-status"></span>
+      </div>
+      <div id="upload-error"></div>
+    </div>
+  </div>
+
+  <!-- Results Step -->
+  <div id="step-results" class="hidden">
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="label">Your Profile</div>
+      <p id="profile-summary" style="font-size:14px;color:#444;line-height:1.6;"></p>
+      <div class="chips" id="profile-chips"></div>
+      <div style="margin-top:14px;">
+        <button class="btn sm" onclick="resetApp()"><i class="ti ti-refresh"></i> Upload different resume</button>
+      </div>
+    </div>
+
+    <div class="stats hidden" id="stats-row">
+      <div class="stat"><div class="stat-num" id="stat-total">—</div><div class="stat-lbl">Jobs found</div></div>
+      <div class="stat"><div class="stat-num" id="stat-high">—</div><div class="stat-lbl">Strong matches</div></div>
+      <div class="stat"><div class="stat-num" id="stat-remote">—</div><div class="stat-lbl">Remote options</div></div>
+    </div>
+
+    <div class="filters hidden" id="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All jobs</button>
+      <button class="filter-btn" onclick="setFilter('high',this)">Strong match</button>
+      <button class="filter-btn" onclick="setFilter('remote',this)">Remote</button>
+      <button class="filter-btn" onclick="setFilter('fulltime',this)">Full-time</button>
+    </div>
+
+    <div id="jobs-status"></div>
+    <div id="jobs-list"></div>
+  </div>
+</div>
+
+<script>
+  let allJobs = [];
+  let currentFilter = 'all';
+  let selectedFile = null;
+
+  const uploadZone = document.getElementById('upload-zone');
+  const fileInput = document.getElementById('file-input');
+  const analyzeBtn = document.getElementById('analyze-btn');
+
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.style.borderColor = 'var(--blue)'; });
+  uploadZone.addEventListener('dragleave', () => { if (!selectedFile) uploadZone.style.borderColor = ''; });
+  uploadZone.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type === 'application/pdf') handleFile(f); });
+  fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+  function handleFile(f) {
+    selectedFile = f;
+    uploadZone.classList.add('ready');
+    document.getElementById('upload-icon').className = 'ti ti-file-check';
+    document.getElementById('upload-text').innerHTML = `<strong>${f.name}</strong>`;
+    document.getElementById('upload-sub').textContent = `${(f.size / 1024).toFixed(0)} KB — ready to analyze`;
+    analyzeBtn.disabled = false;
+  }
+
+  async function startAnalysis() {
+    if (!selectedFile) return;
+    analyzeBtn.disabled = true;
+    setStatus('upload-status', 'Reading resume...');
+    clearError('upload-error');
+
+    const formData = new FormData();
+    formData.append('resume', selectedFile);
+
+    try {
+      const res = await fetch('/api/parse-resume', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Parse failed');
+
+      clearStatus('upload-status');
+      showProfile(data.profile);
+
+      document.getElementById('step-upload').classList.add('hidden');
+      document.getElementById('step-results').classList.remove('hidden');
+
+      await loadJobs(data.profile);
+    } catch (err) {
+      clearStatus('upload-status');
+      showError('upload-error', err.message);
+      analyzeBtn.disabled = false;
+    }
+  }
+
+  function showProfile(profile) {
+    document.getElementById('profile-summary').textContent = profile.summary || '';
+    const chips = document.getElementById('profile-chips');
+    chips.innerHTML = '';
+    (profile.topRoles || []).forEach(r => chips.insertAdjacentHTML('beforeend', `<span class="chip role">${r}</span>`));
+    if (profile.experienceLevel) chips.insertAdjacentHTML('beforeend', `<span class="chip exp">${profile.experienceLevel} · ${profile.yearsExperience || ''}</span>`);
+    (profile.skills || []).forEach(s => chips.insertAdjacentHTML('beforeend', `<span class="chip skill">${s}</span>`));
+  }
+
+  async function loadJobs(profile) {
+    const location = document.getElementById('location').value || 'Columbus, OH';
+    setJobStatus('Searching for live job listings...');
+
+    try {
+      const res = await fetch('/api/search-jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profile, location })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Search failed');
+
+      allJobs = (data.jobs || []).sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
+      clearJobStatus();
+      updateStats();
+      renderJobs();
+    } catch (err) {
+      setJobStatus('', err.message);
+    }
+  }
+
+  function updateStats() {
+    document.getElementById('stats-row').classList.remove('hidden');
+    document.getElementById('filter-row').classList.remove('hidden');
+    document.getElementById('stat-total').textContent = allJobs.length;
+    document.getElementById('stat-high').textContent = allJobs.filter(j => (j.matchScore || 0) >= 70).length;
+    document.getElementById('stat-remote').textContent = allJobs.filter(j => j.isRemote).length;
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderJobs();
+  }
+
+  function renderJobs() {
+    const list = document.getElementById('jobs-list');
+    let jobs = allJobs;
+    if (currentFilter === 'high') jobs = allJobs.filter(j => (j.matchScore || 0) >= 70);
+    else if (currentFilter === 'remote') jobs = allJobs.filter(j => j.isRemote);
+    else if (currentFilter === 'fulltime') jobs = allJobs.filter(j => (j.employmentType || '').toLowerCase().includes('full'));
+
+    if (!jobs.length) { list.innerHTML = '<div class="status">No jobs match this filter.</div>'; return; }
+
+    list.innerHTML = jobs.map(job => {
+      const score = job.matchScore || 0;
+      const cls = score >= 70 ? 'match-high' : score >= 50 ? 'match-mid' : 'match-low';
+      const label = score >= 70 ? '🟢 Strong match' : score >= 50 ? '🟡 Partial match' : '⚪ Low match';
+      return `<div class="job-card">
+        <div class="job-top">
+          <div>
+            <div class="job-title">${job.title || 'Untitled'}</div>
+            <div class="job-company"><i class="ti ti-building" style="font-size:12px;margin-right:3px;"></i>${job.company || '—'}</div>
+          </div>
+          <span class="match-badge ${cls}">${label} · ${score}%</span>
+        </div>
+        <div class="job-badges">
+          ${job.location ? `<span class="badge location"><i class="ti ti-map-pin" style="font-size:11px;margin-right:2px;"></i>${job.location}</span>` : ''}
+          ${job.employmentType ? `<span class="badge type">${job.employmentType}</span>` : ''}
+          ${job.isRemote ? '<span class="badge remote">Remote</span>' : ''}
+        </div>
+        ${job.matchReason ? `<div class="job-reason">${job.matchReason}</div>` : ''}
+        ${job.description ? `<div class="job-desc">${job.description}</div>` : ''}
+        <div class="job-footer">
+          <span class="job-date"><i class="ti ti-calendar"></i>${job.postedDate || 'Recently posted'}</span>
+          ${job.applyUrl ? `<a href="${job.applyUrl}" target="_blank" rel="noopener"><button class="btn sm">Apply <i class="ti ti-external-link"></i></button></a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function setStatus(id, msg) {
+    document.getElementById(id).innerHTML = `<span class="status"><span class="spinner"></span>${msg}</span>`;
+  }
+  function clearStatus(id) { document.getElementById(id).innerHTML = ''; }
+  function showError(id, msg) { document.getElementById(id).innerHTML = `<div class="error"><i class="ti ti-alert-circle"></i> ${msg}</div>`; }
+  function clearError(id) { document.getElementById(id).innerHTML = ''; }
+  function setJobStatus(msg, err) {
+    document.getElementById('jobs-status').innerHTML = err
+      ? `<div class="error"><i class="ti ti-alert-circle"></i> ${err}</div>`
+      : `<div class="status"><span class="spinner"></span>${msg}</div>`;
+  }
+  function clearJobStatus() { document.getElementById('jobs-status').innerHTML = ''; }
+
+  function resetApp() {
+    allJobs = []; selectedFile = null;
+    analyzeBtn.disabled = true;
+    document.getElementById('step-results').classList.add('hidden');
+    document.getElementById('step-upload').classList.remove('hidden');
+    document.getElementById('stats-row').classList.add('hidden');
+    document.getElementById('filter-row').classList.add('hidden');
+    document.getElementById('jobs-list').innerHTML = '';
+    document.getElementById('jobs-status').innerHTML = '';
+    document.getElementById('profile-chips').innerHTML = '';
+    uploadZone.classList.remove('ready');
+    document.getElementById('upload-icon').className = 'ti ti-file-text';
+    document.getElementById('upload-text').innerHTML = '<strong>Click to upload</strong> or drag & drop your resume';
+    document.getElementById('upload-sub').textContent = 'PDF files only';
+    fileInput.value = '';
+  }
+</script>
+</body>
+</html>
